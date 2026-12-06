@@ -4,3 +4,5 @@ seaborn
 matplotlib
 -e .
 dill
+flask
+scikit-learn

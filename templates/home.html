@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Churn Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0f2540;
+            --navy-soft: #1c3a5e;
+            --teal: #0e9f8e;
+            --bg: #f3f5f8;
+            --card: #ffffff;
+            --text: #1d2433;
+            --muted: #5b6577;
+            --line: #e2e6ec;
+            --low: #1f9d6b;
+            --mid: #d99a1e;
+            --high: #d1495b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+            color: #fff;
+            padding: 28px 24px 72px;
+        }
+        .header-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        header h1 { font-size: 26px; font-weight: 700; }
+        header p { color: #c9d5e3; margin-top: 6px; font-size: 15px; }
+        header a { color: #7fe3d6; text-decoration: none; font-weight: 500; font-size: 14px; }
+        header a:hover { text-decoration: underline; }
+        main {
+            max-width: 1080px;
+            margin: -48px auto 48px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 8px 24px rgba(15, 37, 64, 0.07);
+        }
+        .card h2 { font-size: 18px; color: var(--navy); margin-bottom: 4px; }
+        .card .sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--teal);
+            margin: 8px 0 12px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fafbfc;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(14, 159, 142, 0.15);
+            background: #fff;
+        }
+        .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        button {
+            width: 100%;
+            margin-top: 6px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            background: var(--teal);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #0b8a7b; }
+        .result { position: sticky; top: 24px; }
+        .empty { text-align: center; color: var(--muted); padding: 32px 8px; line-height: 1.6; }
+        .empty .icon {
+            width: 56px; height: 56px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: #e8f6f4;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; color: var(--teal);
+        }
+        .prob { font-size: 56px; font-weight: 700; line-height: 1; margin: 18px 0 6px; }
+        .prob-label { color: var(--muted); font-size: 14px; }
+        .bar {
+            height: 12px;
+            background: #eef1f5;
+            border-radius: 999px;
+            margin: 20px 0 8px;
+            position: relative;
+            overflow: visible;
+        }
+        .bar-fill { height: 100%; border-radius: 999px; }
+        .bar-marker {
+            position: absolute;
+            top: -5px;
+            left: 30%;
+            width: 2px;
+            height: 22px;
+            background: var(--navy);
+        }
+        .bar-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+        .note {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+        .low { color: var(--low); }   .bg-low { background: var(--low); }
+        .mid { color: var(--mid); }   .bg-mid { background: var(--mid); }
+        .high { color: var(--high); } .bg-high { background: var(--high); }
+        @media (max-width: 860px) {
+            main { grid-template-columns: 1fr; }
+            .result { position: static; }
+        }
+        @media (max-width: 520px) {
+            .grid { grid-template-columns: 1fr; }
+            .card { padding: 22px; }
+        }
+    </style>
+</head>
+<body>
+    {% set f = request.form %}
+    <header>
+        <div class="header-inner">
+            <div>
+                <h1>Customer Churn Prediction</h1>
+                <p>Enter a customer's details to estimate how likely they are to leave the bank.</p>
+            </div>
+            <a href="/">&larr; About this project</a>
+        </div>
+    </header>
+
+    <main>
+        <form class="card" action="/predictdata" method="post">
+            <h2>Customer details</h2>
+            <p class="sub">All fields are required.</p>
+
+            <div class="section-label">Profile</div>
+            <div class="grid">
+                <div class="field">
+                    <label for="Age">Age</label>
+                    <input type="number" id="Age" name="Age" min="18" max="100" value="{{ f.get('Age', '') }}" required>
+                </div>
+                <div class="field">
+                    <label for="Gender">Gender</label>
+                    <select id="Gender" name="Gender" required>
+                        <option value="Female" {% if f.get('Gender') == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Male" {% if f.get('Gender') == 'Male' %}selected{% endif %}>Male</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="Geography">Country</label>
+                    <select id="Geography" name="Geography" required>
+                        <option value="France" {% if f.get('Geography') == 'France' %}selected{% endif %}>France</option>
+                        <option value="Germany" {% if f.get('Geography') == 'Germany' %}selected{% endif %}>Germany</option>
+                        <option value="Spain" {% if f.get('Geography') == 'Spain' %}selected{% endif %}>Spain</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="CreditScore">Credit score</label>
+                    <input type="number" id="CreditScore" name="CreditScore" min="300" max="900" value="{{ f.get('CreditScore', '') }}" required>
+                    <div class="hint">Range in data: 350&ndash;850</div>
+                </div>
+            </div>
+
+            <div class="section-label">Relationship with the bank</div>
+            <div class="grid">
+                <div class="field">
+                    <label for="Tenure">Tenure (years)</label>
+                    <input type="number" id="Tenure" name="Tenure" min="0" max="10" value="{{ f.get('Tenure', '') }}" required>
+                </div>
+                <div class="field">
+                    <label for="NumOfProducts">Number of products</label>
+                    <input type="number" id="NumOfProducts" name="NumOfProducts" min="1" max="4" value="{{ f.get('NumOfProducts', '') }}" required>
+                </div>
+                <div class="field">
+                    <label for="IsActiveMember">Active member</label>
+                    <select id="IsActiveMember" name="IsActiveMember" required>
+                        <option value="1" {% if f.get('IsActiveMember') == '1' %}selected{% endif %}>Yes</option>
+                        <option value="0" {% if f.get('IsActiveMember') == '0' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="HasCrCard">Has credit card</label>
+                    <select id="HasCrCard" name="HasCrCard" required>
+                        <option value="1" {% if f.get('HasCrCard') == '1' %}selected{% endif %}>Yes</option>
+                        <option value="0" {% if f.get('HasCrCard') == '0' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-label">Finances</div>
+            <div class="grid">
+                <div class="field">
+                    <label for="Balance">Account balance</label>
+                    <input type="number" id="Balance" name="Balance" min="0" step="0.01" value="{{ f.get('Balance', '') }}" required>
+                </div>
+                <div class="field">
+                    <label for="EstimatedSalary">Estimated salary</label>
+                    <input type="number" id="EstimatedSalary" name="EstimatedSalary" min="0" step="0.01" value="{{ f.get('EstimatedSalary', '') }}" required>
+                </div>
+            </div>
+
+            <button type="submit">Predict churn risk</button>
+        </form>
+
+        <aside class="card result">
+            <h2>Prediction</h2>
+            {% if result %}
+                {% if probability >= 60 %}{% set level = 'high' %}{% set level_text = 'High risk' %}
+                {% elif probability >= 30 %}{% set level = 'mid' %}{% set level_text = 'Medium risk' %}
+                {% else %}{% set level = 'low' %}{% set level_text = 'Low risk' %}{% endif %}
+
+                <div class="prob {{ level }}">{{ probability }}%</div>
+                <div class="prob-label">probability of leaving the bank</div>
+
+                <div class="bar">
+                    <div class="bar-fill bg-{{ level }}" style="width: {{ probability }}%;"></div>
+                    <div class="bar-marker" title="Decision threshold: 30%"></div>
+                </div>
+                <div class="bar-scale"><span>0%</span><span>threshold 30%</span><span>100%</span></div>
+
+                <p style="margin-top: 22px;">
+                    <span class="badge bg-{{ level }}">{{ level_text }}</span>
+                    <strong style="margin-left: 8px;">{{ result }}</strong>
+                </p>
+
+                <div class="note">
+                    Customers at or above the 30% threshold are flagged as likely to leave.
+                    The threshold was set lower than 50% so the model catches more customers
+                    who actually leave, at the cost of some false alarms.
+                </div>
+            {% else %}
+                <div class="empty">
+                    <div class="icon">&#8599;</div>
+                    Fill in the customer's details and click <strong>Predict churn risk</strong>
+                    to see their estimated probability of leaving.
+                </div>
+            {% endif %}
+        </aside>
+    </main>
+</body>
+</html>
