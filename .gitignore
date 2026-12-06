@@ -8,3 +8,5 @@ logs/
 catboost_info/
 notebook/1 . EDA STUDENT PERFORMANCE .ipynb
 notebook/2. MODEL TRAINING.ipynb
+artifacts/*.csv
+logs/
